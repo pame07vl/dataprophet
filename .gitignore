@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.mlflow/
+mlruns/
+*.db
+data.pkl
+model.joblib
