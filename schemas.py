@@ -24,3 +24,9 @@ class PredictionResponse(BaseModel):
 	prediction: float
 	label:str
 
+class HelpDataRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    features: CustomerFeatures
+    label_correct: int
+

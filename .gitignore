@@ -8,3 +8,4 @@ mlruns/
 *.db
 data.pkl
 model.joblib
+help_data/

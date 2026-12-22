@@ -7,3 +7,4 @@ pydantic_core==2.50.5
 scikit-learn==1.8.0
 uvicorn==0.58.0
 mlflow==3.18.0
+prometheus-fastapi-instrumentator==8.1.1
