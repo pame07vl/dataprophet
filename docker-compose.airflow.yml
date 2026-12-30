@@ -1,0 +1,31 @@
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: Dockerfile.airflow
+
+    image: dataprophet-airflow:local
+
+    command: standalone
+
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/dags
+      AIRFLOW__CORE__PARALLELISM: "2"
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    volumes:
+      - airflow_data:/opt/airflow
+      - ./dags:/opt/airflow/dags
+      - ./help_data:/opt/airflow/help_data:ro
+      - ./data:/opt/airflow/data
+      - ./retrain.py:/opt/airflow/retrain.py:ro
+      - ./data.pkl:/opt/airflow/data.pkl:ro
+
+    restart: unless-stopped
+
+volumes:
+  airflow_data:

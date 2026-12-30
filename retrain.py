@@ -20,6 +20,8 @@ BASE_DIR = Path(__file__).parent
 DATA_PATH = BASE_DIR / "data.pkl"
 HELP_DATA_DIR = BASE_DIR / "help_data"
 
+RETRAIN_DATASET_PATH = BASE_DIR / "data" / "retrain_dataset.csv"
+
 TARGET = "anneedeplantation"
 MODEL_NAME = "DataProphet"
 EXPERIMENT_NAME = "DataProphet-retrain"
@@ -58,28 +60,48 @@ def build_pipeline():
             n_estimators=100,
             max_depth=15,
             random_state=42,
-            n_jobs=-1,
+            n_jobs=1,
         )),
     ])
 
-
 def load_training_data():
+
+    # Charger le dataset original
     df = pd.read_pickle(DATA_PATH)
 
-    # Charger les éventuelles données de feedback
-    if HELP_DATA_DIR.exists():
-        for file in HELP_DATA_DIR.glob("*.pkl"):
-            feedback = pd.read_pickle(file)
+    # Charger les corrections preparees par Airflow
+    if RETRAIN_DATASET_PATH.exists():
 
-            if all(col in feedback.columns for col in NUM_FEATURES + CAT_FEATURES + [TARGET]):
-                df = pd.concat([df, feedback], ignore_index=True)
-                print(f"Données ajoutées : {file.name}")
-            else:
-                print(f"Fichier ignoré (colonnes incompatibles) : {file.name}")
+        feedback = pd.read_csv(RETRAIN_DATASET_PATH)
+
+        required_columns = NUM_FEATURES + CAT_FEATURES + [TARGET]
+
+        if all(col in feedback.columns for col in required_columns):
+
+            feedback = feedback[required_columns]
+
+            df = pd.concat(
+                [df, feedback],
+                ignore_index=True
+            )
+
+            print(
+                f"Corrections ajoutees : {len(feedback)}"
+            )
+
+        else:
+            print(
+                "Dataset de corrections incompatible."
+            )
+
+    else:
+        print(
+            "Aucun dataset de corrections disponible."
+        )
 
     df = df.dropna(subset=[TARGET])
-    return df
 
+    return df
 
 def main():
     tracking_uri = os.getenv(
